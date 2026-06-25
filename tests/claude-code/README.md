@@ -25,7 +25,7 @@ This test suite verifies that skills are loaded correctly and Claude follows the
 
 ### Run specific test:
 ```bash
-./run-skill-tests.sh --test test-executing-plans.sh
+./run-skill-tests.sh --test test-subagent-driven-development.sh
 ```
 
 ### Run with verbose output:
@@ -82,27 +82,29 @@ echo "=== All tests passed ==="
 
 ### Fast Tests (run by default)
 
-#### test-executing-plans.sh
-Tests the `executing-plans` skill content and routing requirements (~2 minutes):
+#### test-subagent-driven-development.sh
+Tests skill content and requirements (~2 minutes):
 - Skill loading and accessibility
-- Parallel routing for independent tasks
-- Serial routing for coupled tasks
-- Task-specific context guidance
-- Default low-level model guidance
+- Workflow ordering (spec compliance before code quality)
+- Self-review requirements documented
+- Plan reading efficiency documented
+- Spec compliance reviewer skepticism documented
+- Review loops documented
 - Task context provision documented
 
 ### Integration Tests (use --integration flag)
 
-#### test-executing-plans-integration.sh
-Runs the `executing-plans` integration workflow (~10-30 minutes):
+#### test-subagent-driven-development-integration.sh
+Full workflow execution test (~10-30 minutes):
 - Creates real test project with Node.js setup
 - Creates implementation plan with 2 tasks
-- Executes plan using executing-plans
+- Executes plan using subagent-driven-development
 - Verifies actual behaviors:
   - Plan read once at start (not per task)
-  - Task-specific context provided to subagents
-  - Independent tasks can use parallel subagents
-  - Coupled tasks can stay serial
+  - Full task text provided in subagent prompts
+  - Subagents perform self-review before reporting
+  - Spec compliance review happens before code quality
+  - Spec reviewer reads code independently
   - Working implementation is produced
   - Tests pass
   - Proper git commits created
@@ -112,6 +114,13 @@ Runs the `executing-plans` integration workflow (~10-30 minutes):
 - Our improvements are actually applied
 - Subagents follow the skill correctly
 - Final code is functional and tested
+
+#### test-worktree-native-preference.sh
+RED-GREEN-REFACTOR validation for the using-git-worktrees skill (~5 minutes):
+- RED: skill without Step 1a — agent should use `git worktree add`
+- GREEN: skill with Step 1a — agent should use the native EnterWorktree tool
+- PRESSURE: same as GREEN under urgency framing with pre-existing `.worktrees/`
+- Drill scenario `worktree-creation-under-pressure.yaml` covers the PRESSURE phase only
 
 ## Adding New Tests
 
@@ -132,7 +141,7 @@ Runs the `executing-plans` integration workflow (~10-30 minutes):
 
 With `--verbose`, you'll see full Claude output:
 ```bash
-./run-skill-tests.sh --verbose --test test-executing-plans.sh
+./run-skill-tests.sh --verbose --test test-subagent-driven-development.sh
 ```
 
 Without verbose, only failures show output.
