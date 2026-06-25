@@ -181,14 +181,6 @@ git worktree prune  # Self-healing: clean up any stale registrations
 
 **Otherwise:** The host environment (harness) owns this workspace. Do NOT remove it. If your platform provides a workspace-exit tool, use it. Otherwise, leave the workspace in place.
 
-## Repository Memory Gate
-
-Before presenting completion options, check whether the just-finished cycle created durable knowledge that belongs in `docs/superpowers/memory/`.
-
-- If yes, invoke `curating-repository-memory` first and save the memory update report.
-- If no, explicitly note that the result is `no_memory_update` and continue.
-- Do not skip this check after major refactors, contract changes, reusable rollout procedures, or review findings that are likely to recur.
-
 ## Quick Reference
 
 | Option | Merge | Push | Keep Worktree | Cleanup Branch |
