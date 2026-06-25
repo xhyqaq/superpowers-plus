@@ -83,6 +83,7 @@ tests=(
 # Integration tests (slow, full execution)
 integration_tests=(
     "test-executing-plans-integration.sh"
+    "test-subagent-driven-development-integration.sh"
 )
 
 # Add integration tests if requested
