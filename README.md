@@ -18,32 +18,20 @@ There's a bunch more to it, but that's the core of the system. And because the s
 
 ## Key Changes from Upstream Superpowers
 
-Superpowers Plus has made the following consolidations and adjustments relative to the upstream:
+Superpowers Plus tracks upstream `superpowers` closely — including its full execution model (`executing-plans` for parallel-session execution and `subagent-driven-development` for same-session execution). On top of upstream, this fork adds the following.
 
-**Execution Model Unification:**
-- Unified the plan execution entry point to `executing-plans`, no longer maintaining `subagent-driven-development` as a separate workflow entry.
-- `executing-plans` now operates as a controller-style executor: automatically determines whether tasks are suitable for parallel subagents or require serial subagents, eliminating the need for users to choose between the two before execution.
-- Subagents now receive only task-level minimal context by default, not the entire conversation history; execution models default to lower-cost sub-models, upgrading only when necessary.
-- Plan handoff messaging now leads directly to execution, no longer inserting a "Subagent-Driven / Inline Execution" choice after `writing-plans`.
+**Additional skills (available, invoke explicitly when relevant):**
+- **bootstrapping-repository-memory** / **curating-repository-memory** — initialize and maintain durable, repository-level memory.
+- **acceptance-testing** / **writing-acceptance-criteria** — derive acceptance criteria from an approved spec and verify against them.
+- **distilling-lessons** — capture reusable lessons into memory.
 
-**Simplified Subagent Workflow:**
-- Removed mandatory spec and code review requirements for subagent execution.
-- Eliminated upstream's prescriptive subagent development conventions.
-- Design philosophy: Since `brainstorming` and `writing-plans` already provide thorough design and planning, the execution phase should trust and follow that plan rather than repeat design processes at the subagent level.
-- Enforces frequent, granular commits: every RED-GREEN-REFACTOR cycle commits independently, creating a clear implementation audit trail.
+These extra skills are not wired into the default workflow automatically — invoke them by name when you need them.
 
-**Enhanced Documentation Management:**
-- Introduced structured documentation tracking system:
-  - Design specs → `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
-  - Implementation plans → `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
-  - Commit documentation → `docs/superpowers/commits/<module>/`
-- Built-in self-review mechanisms for both specs and plans before user review, catching placeholders, contradictions, and ambiguities early.
-- Strengthened repository-level documentation indexing in AGENTS.md and CLAUDE.md.
+**Localization and multi-harness install:**
+- Chinese documentation (README.zh-CN and install guides).
+- Install entry points unified to this repository for Claude Code, Cursor, Codex, OpenCode, and Gemini CLI.
 
-**Repository Consistency:**
-- Tests, examples, and active documentation within the repository have been updated around the new single-entry execution model, avoiding discrepancies between README, skills, and tests.
-
-This is not a complete changelog, but rather the behavioral differences users need to know.
+This is not a complete changelog, but rather the differences users need to know.
 
 ## Installation
 
@@ -134,7 +122,7 @@ Start a new session in your chosen platform and ask for something that should tr
 
 3. **writing-plans** - Activates with approved design. Breaks work into bite-sized tasks (2-5 minutes each). Every task has exact file paths, complete code, verification steps.
 
-4. **executing-plans** - Activates with plan. Automatically dispatches parallel subagents when tasks are independent, serial subagents when they are coupled, and keeps review checkpoints inside the workflow.
+4. **subagent-driven-development** or **executing-plans** - Activates with plan. Dispatches a fresh subagent per task with two-stage review (spec compliance, then code quality), or executes in batches with human checkpoints.
 
 5. **test-driven-development** - Activates during implementation. Enforces RED-GREEN-REFACTOR: write failing test, watch it fail, write minimal code, watch it pass, commit. Deletes code written before tests.
 
@@ -158,7 +146,8 @@ Start a new session in your chosen platform and ask for something that should tr
 **Collaboration**
 - **brainstorming** - Socratic design refinement
 - **writing-plans** - Detailed implementation plans
-- **executing-plans** - Automatic parallel/serial subagent routing with in-flow review checkpoints
+- **executing-plans** - Batch execution with checkpoints
+- **subagent-driven-development** - Fast iteration with two-stage review (spec compliance, then code quality)
 - **dispatching-parallel-agents** - Concurrent subagent workflows
 - **requesting-code-review** - Pre-review checklist
 - **receiving-code-review** - Responding to feedback

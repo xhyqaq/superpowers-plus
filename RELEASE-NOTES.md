@@ -3,10 +3,14 @@
 > **Superpowers Plus fork** — synced with upstream `obra/superpowers` v6.0.3 on 2026-06-25.
 > This sync brought in the visual brainstorming companion (brainstorm-server), the
 > restructured subagent-driven-development skill, new harness support (Antigravity / Kimi /
-> Pi / Codex plugin), and assorted skill/test improvements, while preserving this fork's
-> own customizations: the unified `executing-plans` execution model, repository-memory and
-> acceptance-testing skills, multi-harness install docs, and Chinese documentation. See the
-> README "Key Changes from Upstream" section for behavioral differences.
+> Pi / Codex plugin), and assorted skill/test improvements. As part of this sync the fork's
+> execution flow was realigned to **fully follow upstream's two-track execution model**
+> (`executing-plans` for parallel-session/batch and `subagent-driven-development` for
+> same-session) — the earlier "unified executing-plans" customization was dropped. The fork
+> still ships its own add-on skills (`bootstrapping-repository-memory`,
+> `curating-repository-memory`, `acceptance-testing`, `writing-acceptance-criteria`,
+> `distilling-lessons` — available for explicit use, not auto-wired), multi-harness install
+> docs, and Chinese documentation. See the README "Key Changes from Upstream" section.
 
 ## v6.0.3 (2026-06-18)
 
