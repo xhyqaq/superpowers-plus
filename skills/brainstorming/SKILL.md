@@ -17,48 +17,25 @@ Do NOT invoke any implementation skill, write any code, scaffold any project, or
 
 Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
 
-## Autonomous Mode
-
-**Detecting Explicit Authorization:**
-At any point during the brainstorming process, if the user gives explicit authorization to proceed without further approval checks, enter **autonomous mode** for all remaining steps.
-
-Authorization signals include:
-- "don't ask me anymore" / "stop asking" / "no more questions"
-- "you decide" / "your call" / "you choose" / "your decision"
-- "proceed autonomously" / "full authority" / "full autonomy"
-- "skip the approval gates" / "skip approvals"
-- Any clear statement delegating decision-making authority to you
-
-**When autonomous mode is activated:**
-- **Step 4 (Approaches):** Present your recommendation and reasoning, but proceed without waiting for user selection
-- **Step 5 (Design):** Present the entire design at once without asking for approval after each section
-- **Step 8 (Spec Review):** Skip the user review gate and proceed directly to writing-acceptance-criteria
-- **Step 9 (Acceptance Criteria):** Skip the user approval gate after writing the AC document and proceed directly to writing-plans
-
-**Important:** Autonomous mode does NOT skip step 3 (clarifying questions) if authorization is given during that phase. Clarifying questions are essential for understanding requirements. Autonomous mode only affects approval gates, not information gathering.
-
 ## Checklist
 
 You MUST create a task for each of these items and complete them in order:
 
 1. **Explore project context** — check files, docs, recent commits
-2. **Offer visual companion** (if topic will involve visual questions) — this is its own message, not combined with a clarifying question. See the Visual Companion section below.
+2. **Offer the visual companion just-in-time** — NOT upfront. The first time a question would genuinely be clearer shown than described, offer it then (its own message); on approval its browser tab opens for you. If no visual question ever arises, never offer it. See the Visual Companion section below.
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
 6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
-9. **Write acceptance criteria** — invoke writing-acceptance-criteria skill to produce `docs/superpowers/acceptance/YYYY-MM-DD-<feature>.md` from the approved spec; await user approval (skip approval gate in autonomous mode)
-10. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
 
 ## Process Flow
 
 ```dot
 digraph brainstorming {
     "Explore project context" [shape=box];
-    "Visual questions ahead?" [shape=diamond];
-    "Offer Visual Companion\n(own message, no other content)" [shape=box];
     "Ask clarifying questions" [shape=box];
     "Propose 2-3 approaches" [shape=box];
     "Present design sections" [shape=box];
@@ -66,14 +43,9 @@ digraph brainstorming {
     "Write design doc" [shape=box];
     "Spec self-review\n(fix inline)" [shape=box];
     "User reviews spec?" [shape=diamond];
-    "Write acceptance criteria" [shape=box];
-    "User approves AC?" [shape=diamond];
     "Invoke writing-plans skill" [shape=doublecircle];
 
-    "Explore project context" -> "Visual questions ahead?";
-    "Visual questions ahead?" -> "Offer Visual Companion\n(own message, no other content)" [label="yes"];
-    "Visual questions ahead?" -> "Ask clarifying questions" [label="no"];
-    "Offer Visual Companion\n(own message, no other content)" -> "Ask clarifying questions";
+    "Explore project context" -> "Ask clarifying questions";
     "Ask clarifying questions" -> "Propose 2-3 approaches";
     "Propose 2-3 approaches" -> "Present design sections";
     "Present design sections" -> "User approves design?";
@@ -82,21 +54,17 @@ digraph brainstorming {
     "Write design doc" -> "Spec self-review\n(fix inline)";
     "Spec self-review\n(fix inline)" -> "User reviews spec?";
     "User reviews spec?" -> "Write design doc" [label="changes requested"];
-    "User reviews spec?" -> "Write acceptance criteria" [label="approved"];
-    "Write acceptance criteria" -> "User approves AC?";
-    "User approves AC?" -> "Write acceptance criteria" [label="changes requested"];
-    "User approves AC?" -> "Invoke writing-plans skill" [label="approved"];
+    "User reviews spec?" -> "Invoke writing-plans skill" [label="approved"];
 }
 ```
 
-**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. After spec approval, invoke `writing-acceptance-criteria`, then after AC approval invoke `writing-plans`.
+**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
 
 ## The Process
 
 **Understanding the idea:**
 
 - Check out the current project state first (files, docs, recent commits)
-- During context exploration, check whether the target area already has usable memory under `docs/superpowers/memory/`; if not, invoke `bootstrapping-repository-memory` before writing the design so the rest of the workflow does not start from zero
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
 - If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
 - For appropriately-scoped projects, ask questions one at a time to refine the idea
@@ -109,17 +77,14 @@ digraph brainstorming {
 - Propose 2-3 different approaches with trade-offs
 - Present options conversationally with your recommendation and reasoning
 - Lead with your recommended option and explain why
-- **Unless in autonomous mode**, wait for user to select an approach before proceeding
-- **In autonomous mode**: Proceed with your recommended approach without waiting for selection
 
 **Presenting the design:**
 
 - Once you believe you understand what you're building, present the design
 - Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
-- **Unless in autonomous mode**, ask after each section whether it looks right so far
+- Ask after each section whether it looks right so far
 - Cover: architecture, components, data flow, error handling, testing
 - Be ready to go back and clarify if something doesn't make sense
-- **In autonomous mode**: Present the entire design at once without intermediate approval checks
 
 **Design for isolation and clarity:**
 
@@ -154,7 +119,6 @@ After writing the spec document, look at it with fresh eyes:
 Fix any issues inline. No need to re-review — just fix and move on.
 
 **User Review Gate:**
-(Skip this if in autonomous mode - see Autonomous Mode section above)
 After the spec review loop passes, ask the user to review the written spec before proceeding:
 
 > "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
@@ -163,18 +127,8 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 **Implementation:**
 
-**In autonomous mode:**
-- Invoke `writing-acceptance-criteria` to produce the AC document (skip the approval gate)
 - Invoke the writing-plans skill to create a detailed implementation plan
-- The plan will be saved and committed automatically
-- After writing-plans completes, it will automatically invoke executing-plans to begin implementation
-- The entire pipeline (brainstorming → acceptance criteria → planning → execution) runs without further approval gates
-
-**Not in autonomous mode:**
-- Invoke `writing-acceptance-criteria` to produce the AC document; wait for user approval
-- Invoke the writing-plans skill to create a detailed implementation plan
-- Stop after the plan is complete and wait for user decision on whether to execute
-- Do NOT invoke any other skill beyond writing-plans at this stage
+- Do NOT invoke any other skill. writing-plans is the next step.
 
 ## Key Principles
 
@@ -189,10 +143,10 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 A browser-based companion for showing mockups, diagrams, and visual options during brainstorming. Available as a tool — not a mode. Accepting the companion means it's available for questions that benefit from visual treatment; it does NOT mean every question goes through the browser.
 
-**Offering the companion:** When you anticipate that upcoming questions will involve visual content (mockups, layouts, diagrams), offer it once for consent:
-> "Some of what we're working on might be easier to explain if I can show it to you in a web browser. I can put together mockups, diagrams, comparisons, and other visuals as we go. This feature is still new and can be token-intensive. Want to try it? (Requires opening a local URL)"
+**Offering the companion (just-in-time):** Do NOT offer it upfront. Wait until a question would genuinely be clearer shown than told — a real mockup / layout / diagram question, not merely a UI *topic*. The first time that happens, offer it then, as its own message:
+> "This next part might be easier if I show you — I can put together mockups, diagrams, and comparisons in a browser tab as we go. It's still new and can be token-intensive. Want me to? I'll open it for you."
 
-**This offer MUST be its own message.** Do not combine it with clarifying questions, context summaries, or any other content. The message should contain ONLY the offer above and nothing else. Wait for the user's response before continuing. If they decline, proceed with text-only brainstorming.
+**This offer MUST be its own message.** Only the offer — no clarifying question, summary, or other content. Wait for the user's response. If they accept, start the server with `--open` so their browser opens to the first screen automatically. If they decline, continue text-only and don't offer again unless they raise it.
 
 **Per-question decision:** Even after the user accepts, decide FOR EACH QUESTION whether to use the browser or the terminal. The test: **would the user understand this better by seeing it than reading it?**
 

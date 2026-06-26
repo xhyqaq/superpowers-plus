@@ -41,17 +41,19 @@ The workflow enforces a strict progression:
 1. **brainstorming** — Socratic design refinement; blocks implementation until spec is approved
 2. **using-git-worktrees** — Isolated branch/worktree setup before any coding
 3. **writing-plans** — Decompose work into 2-5 minute atomic tasks
-4. **executing-plans** — Routes tasks to subagents (parallel for independent, serial for dependent)
+4. **subagent-driven-development** or **executing-plans** — Execute the plan task-by-task
 5. **test-driven-development** — RED → GREEN → REFACTOR cycle; no production code without failing test first
 6. **verification-before-completion** — Run verification before claiming anything is done
 7. **finishing-a-development-branch** — Guides merge/PR/cleanup decision
 
 ### Execution Model
 
-`executing-plans` is the central router:
-- Main agent orchestrates; ALL implementation goes to subagents (context preservation principle)
-- Subagents default to lower-capability models (Haiku/Flash), upgraded only on failure
-- Task granularity: each task = one RED-GREEN-REFACTOR cycle (~2-5 min)
+This fork follows upstream's two-track execution model — pick the entry point per situation:
+- **subagent-driven-development** — same-session execution: a fresh implementer subagent per task plus a two-stage review (spec compliance, then code quality), with a broad whole-branch review at the end.
+- **executing-plans** — parallel-session / batch execution with human checkpoints.
+- Both keep the main agent on orchestration and delegate implementation to subagents; each task is one RED-GREEN-REFACTOR cycle (~2-5 min).
+
+**Fork-specific add-on skills** (not auto-wired; invoke explicitly): `bootstrapping-repository-memory`, `curating-repository-memory`, `acceptance-testing`, `writing-acceptance-criteria`, `distilling-lessons`.
 
 ### Plugin Infrastructure
 
